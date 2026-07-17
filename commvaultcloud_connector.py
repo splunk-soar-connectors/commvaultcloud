@@ -15,6 +15,7 @@
 
 import base64
 import json
+import urllib.parse
 import re
 from datetime import datetime, timedelta
 
@@ -891,13 +892,14 @@ class CommvaultCloudConnector(BaseConnector):
         not_enable = False
         try:
             provider_name = param.get("provider_name", "")
-            ret_val, response = self._make_rest_call(f"/V4/SAML/{provider_name}", action_result, method="get")
+            encoded_provider_name = urllib.parse.quote(provider_name, safe="")
+            ret_val, response = self._make_rest_call(f"/V4/SAML/{encoded_provider_name}", action_result, method="get")
             if "error" in response:
                 raise Exception(response.get("error", {}).get("errorString", ""))
             if response.get("enabled"):
                 self.save_progress(f"SAML is enabled for identity server [{provider_name}]. Going to disable it")
                 body = {"enabled": not_enable, "type": "SAML"}
-                ret_val, response = self._make_rest_call(f"/V4/SAML/{provider_name}", action_result, data=body, method="put")
+                ret_val, response = self._make_rest_call(f"/V4/SAML/{encoded_provider_name}", action_result, data=body, method="put")
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
                 action_result.add_data(response)
