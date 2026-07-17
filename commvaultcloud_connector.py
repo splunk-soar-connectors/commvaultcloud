@@ -264,7 +264,7 @@ class CommvaultCloudConnector(BaseConnector):
                 # auth=(username, password),  # basic authentication
                 data=data,
                 headers=self._headers,
-                verify=config.get("verify_server_cert", False),
+                verify=config.get("verify_server_cert", True),
             )
         except Exception as e:
             return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
