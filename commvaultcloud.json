@@ -16,7 +16,7 @@
             "name": "Amit Shakya"
         }
     ],
-    "license": "Copyright (c) Commvault Systems, 2024-2025",
+    "license": "Copyright (c) Commvault Systems, 2024-2026",
     "app_version": "2.0.0",
     "utctime_updated": "2024-04-24T07:42:46.413306Z",
     "package_name": "phantom_commvaultcloud",
@@ -237,12 +237,10 @@
             "versions": "EQ(*)"
         }
     ],
-    "custom_made": true,
-    "copied_from_id": 48,
-    "copied_from_version": "1.1.0",
-    "directory": "commvaultcloud_dd6086a9-6bd7-4958-903a-e895143af13e",
-    "version": 1,
-    "appname": "-",
-    "executable": "spawn3",
-    "disabled": false
+    "pip39_dependencies": {
+        "wheel": []
+    },
+    "pip313_dependencies": {
+        "wheel": []
+    }
 }
