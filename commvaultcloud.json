@@ -7,7 +7,7 @@
     "logo": "logo_commvaultcloud.svg",
     "logo_dark": "logo_commvaultcloud_dark.svg",
     "product_name": "Commvault Cloud",
-    "python_version": "3",
+    "python_version": "3.9, 3.13",
     "fips_compliant": false,
     "product_version_regex": ".*",
     "publisher": "Commvault Systems",
@@ -16,7 +16,7 @@
             "name": "Amit Shakya"
         }
     ],
-    "license": "Copyright (c) Commvault Systems, 2024-2025",
+    "license": "Copyright (c) Commvault Systems, 2024-2026",
     "app_version": "2.0.0",
     "utctime_updated": "2024-04-24T07:42:46.413306Z",
     "package_name": "phantom_commvaultcloud",
@@ -30,17 +30,23 @@
             "required": true,
             "order": 0
         },
+        "verify_server_cert": {
+            "description": "Verify the Commvault server certificate",
+            "data_type": "boolean",
+            "default": true,
+            "order": 1
+        },
         "CommvaultAccessToken": {
             "description": "Commvault Access Token",
-            "data_type": "string",
+            "data_type": "password",
             "required": true,
-            "order": 1
+            "order": 2
         },
         "PhantomAPIToken": {
             "description": "Phantom API token (For creating new events)",
             "data_type": "password",
             "required": true,
-            "order": 2
+            "order": 3
         }
     },
     "actions": [
@@ -231,12 +237,10 @@
             "versions": "EQ(*)"
         }
     ],
-    "custom_made": true,
-    "copied_from_id": 48,
-    "copied_from_version": "1.1.0",
-    "directory": "commvaultcloud_dd6086a9-6bd7-4958-903a-e895143af13e",
-    "version": 1,
-    "appname": "-",
-    "executable": "spawn3",
-    "disabled": false
+    "pip39_dependencies": {
+        "wheel": []
+    },
+    "pip313_dependencies": {
+        "wheel": []
+    }
 }

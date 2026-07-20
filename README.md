@@ -1,9 +1,9 @@
 # Commvault Cloud
 
-Publisher: Commvault Systems \
-Connector Version: 2.0.0 \
-Product Vendor: Commvault Systems \
-Product Name: Commvault Cloud \
+Publisher: Commvault Systems <br>
+Connector Version: 2.0.0 <br>
+Product Vendor: Commvault Systems <br>
+Product Name: Commvault Cloud <br>
 Minimum Product Version: 6.2.1
 
 This app integrates with Commvault API to fetch threat indicators and respond
@@ -34,22 +34,23 @@ This table lists the configuration variables required to operate Commvault Cloud
 VARIABLE | REQUIRED | TYPE | DESCRIPTION
 -------- | -------- | ---- | -----------
 **CommvaultEndpoint** | required | string | Commvault End Point |
-**CommvaultAccessToken** | required | string | Commvault Access Token |
+**verify_server_cert** | optional | boolean | Verify the Commvault server certificate |
+**CommvaultAccessToken** | required | password | Commvault Access Token |
 **PhantomAPIToken** | required | password | Phantom API token (For creating new events) |
 
 ### Supported Actions
 
-[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration \
-[disable user](#action-disable-user) - Disable User \
-[disable data aging](#action-disable-data-aging) - Disable data aging \
-[disable idp](#action-disable-idp) - Disable IDP \
+[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration <br>
+[disable user](#action-disable-user) - Disable User <br>
+[disable data aging](#action-disable-data-aging) - Disable data aging <br>
+[disable idp](#action-disable-idp) - Disable IDP <br>
 [on poll](#action-on-poll) - Ingest events from Commvault API
 
 ## action: 'test connectivity'
 
 Validate the asset configuration for connectivity using supplied configuration
 
-Type: **test** \
+Type: **test** <br>
 Read only: **True**
 
 Validate the asset configuration for connectivity using supplied configuration.
@@ -66,7 +67,7 @@ No Output
 
 Disable User
 
-Type: **contain** \
+Type: **contain** <br>
 Read only: **False**
 
 Disable Commvault Cloud user account if suspicious user behavior is detected to avoid exfiltration attempts.
@@ -91,7 +92,7 @@ summary.total_objects_successful | numeric | | |
 
 Disable data aging
 
-Type: **contain** \
+Type: **contain** <br>
 Read only: **False**
 
 Disable data aging within Commvault Cloud when server compromise is detected to protect backup data.
@@ -116,7 +117,7 @@ summary.total_objects_successful | numeric | | |
 
 Disable IDP
 
-Type: **contain** \
+Type: **contain** <br>
 Read only: **False**
 
 Disable IDP provider configured for Commvault Cloud user authentication to restrict access to backups in the event of a cyber incident to avoid exfiltration attempts.
@@ -138,7 +139,7 @@ summary.total_objects_successful | numeric | | |
 
 Ingest events from Commvault API
 
-Type: **ingest** \
+Type: **ingest** <br>
 Read only: **True**
 
 Ingest events from Commvault API.
@@ -161,7 +162,7 @@ ______________________________________________________________________
 
 Auto-generated Splunk SOAR Connector documentation.
 
-Copyright 2025 Splunk Inc.
+Copyright 2026 Splunk Inc.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

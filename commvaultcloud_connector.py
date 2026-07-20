@@ -1,6 +1,6 @@
 # File: commvaultcloud_connector.py
 #
-# Copyright (c) Commvault Systems, 2024-2025
+# Copyright (c) Commvault Systems, 2024-2026
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 import base64
 import json
 import re
+import urllib.parse
 from datetime import datetime, timedelta
 
 # Phantom App imports
@@ -264,7 +265,7 @@ class CommvaultCloudConnector(BaseConnector):
                 # auth=(username, password),  # basic authentication
                 data=data,
                 headers=self._headers,
-                verify=config.get("verify_server_cert", False),
+                verify=config.get("verify_server_cert", True),
             )
         except Exception as e:
             return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
@@ -891,13 +892,14 @@ class CommvaultCloudConnector(BaseConnector):
         not_enable = False
         try:
             provider_name = param.get("provider_name", "")
-            ret_val, response = self._make_rest_call(f"/V4/SAML/{provider_name}", action_result, method="get")
+            encoded_provider_name = urllib.parse.quote(provider_name, safe="")
+            ret_val, response = self._make_rest_call(f"/V4/SAML/{encoded_provider_name}", action_result, method="get")
             if "error" in response:
                 raise Exception(response.get("error", {}).get("errorString", ""))
             if response.get("enabled"):
                 self.save_progress(f"SAML is enabled for identity server [{provider_name}]. Going to disable it")
                 body = {"enabled": not_enable, "type": "SAML"}
-                ret_val, response = self._make_rest_call(f"/V4/SAML/{provider_name}", action_result, data=body, method="put")
+                ret_val, response = self._make_rest_call(f"/V4/SAML/{encoded_provider_name}", action_result, data=body, method="put")
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
                 action_result.add_data(response)
