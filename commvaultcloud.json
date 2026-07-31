@@ -17,8 +17,8 @@
         }
     ],
     "license": "Copyright (c) Commvault Systems, 2024-2026",
-    "app_version": "2.0.1",
-    "utctime_updated": "2026-07-20T18:13:40.364468Z",
+    "app_version": "2.0.0",
+    "utctime_updated": "2024-04-24T07:42:46.413306Z",
     "package_name": "phantom_commvaultcloud",
     "main_module": "commvaultcloud_connector.py",
     "min_phantom_version": "6.2.1",

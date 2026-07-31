@@ -1,7 +1,7 @@
 # Commvault Cloud
 
 Publisher: Commvault Systems <br>
-Connector Version: 2.0.1 <br>
+Connector Version: 2.0.0 <br>
 Product Vendor: Commvault Systems <br>
 Product Name: Commvault Cloud <br>
 Minimum Product Version: 6.2.1
