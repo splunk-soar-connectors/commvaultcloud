@@ -124,7 +124,9 @@ Disable IDP provider configured for Commvault Cloud user authentication to restr
 
 #### Action Parameters
 
-No parameters are required for this action
+PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
+--------- | -------- | ----------- | ---- | --------
+**provider_name** | required | SAML identity provider name | string | |
 
 #### Action Output
 
@@ -134,6 +136,7 @@ action_result.status | string | | success failed |
 action_result.message | string | | |
 summary.total_objects | numeric | | |
 summary.total_objects_successful | numeric | | |
+action_result.parameter.provider_name | string | | |
 
 ## action: 'on poll'
 

@@ -890,8 +890,13 @@ class CommvaultCloudConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         error_msg = None
         not_enable = False
+        provider_name = param.get("provider_name")
+        if not isinstance(provider_name, str) or provider_name in ("", ".", "..") or re.fullmatch(r"[A-Za-z0-9._-]+", provider_name) is None:
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a provider name containing only letters, numbers, periods, underscores, and hyphens",
+            )
         try:
-            provider_name = param.get("provider_name", "")
             encoded_provider_name = urllib.parse.quote(provider_name, safe="")
             ret_val, response = self._make_rest_call(f"/V4/SAML/{encoded_provider_name}", action_result, method="get")
             if "error" in response:
