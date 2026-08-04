@@ -168,7 +168,14 @@
             "verbose": "Disable IDP provider configured for Commvault Cloud user authentication to restrict access to backups in the event of a cyber incident to avoid exfiltration attempts.",
             "type": "contain",
             "read_only": false,
-            "parameters": {},
+            "parameters": {
+                "provider_name": {
+                    "description": "SAML identity provider name",
+                    "data_type": "string",
+                    "order": 0,
+                    "required": true
+                }
+            },
             "output": [
                 {
                     "data_path": "action_result.status",
@@ -191,6 +198,10 @@
                 {
                     "data_path": "summary.total_objects_successful",
                     "data_type": "numeric"
+                },
+                {
+                    "data_path": "action_result.parameter.provider_name",
+                    "data_type": "string"
                 }
             ],
             "render": {
