@@ -182,7 +182,12 @@ class CommvaultCloudConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -206,14 +211,21 @@ class CommvaultCloudConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -254,7 +266,9 @@ class CommvaultCloudConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # # Create a URL to connect to
         url = self._base_url + endpoint
@@ -268,11 +282,18 @@ class CommvaultCloudConnector(BaseConnector):
                 verify=config.get("verify_server_cert", True),
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
         # print('Return from rest {}'.format(self._process_response(r, action_result)))
         return self._process_response(r, action_result)
 
-    def get_events(self, action_result, show_minor="false", show_major="true", show_critical="true"):
+    def get_events(
+        self, action_result, show_minor="false", show_major="true", show_critical="true"
+    ):
         """
         Get events
 
@@ -293,7 +314,9 @@ class CommvaultCloudConnector(BaseConnector):
         epoch = datetime(1970, 1, 1)
         current_epoch = int((current_date - epoch).total_seconds())
         self._current_run_epoch = current_epoch
-        event_endpoint = f"{event_url}&fromTime={self._last_run_epoch}&toTime={self._current_run_epoch}"
+        event_endpoint = (
+            f"{event_url}&fromTime={self._last_run_epoch}&toTime={self._current_run_epoch}"
+        )
         ret_val, response = self._make_rest_call(event_endpoint, action_result, method="get")
         if response and response.get("commservEvents"):
             return response.get("commservEvents")
@@ -329,7 +352,9 @@ class CommvaultCloudConnector(BaseConnector):
         Returns:
             str: The content from the subclient.
         """
-        ret_val, response = self._make_rest_call("/Subclient/" + str(subclient_id), action_result, method="get")
+        ret_val, response = self._make_rest_call(
+            "/Subclient/" + str(subclient_id), action_result, method="get"
+        )
         response = response.get("subClientProperties", [{}])[0].get("content")
         return response
 
@@ -410,13 +435,25 @@ class CommvaultCloudConnector(BaseConnector):
         if job_details is None:
             self.debug_print(f"Invalid job [{job_id}]")
             return None
-        job_start_time = int(job_details.get("jobs", [{}])[0].get("jobSummary", {}).get("jobStartTime"))
+        job_start_time = int(
+            job_details.get("jobs", [{}])[0].get("jobSummary", {}).get("jobStartTime")
+        )
         job_end_time = int(job_details.get("jobs", [{}])[0].get("jobSummary", {}).get("jobEndTime"))
-        subclient_id = job_details.get("jobs", [{}])[0].get("jobSummary", {}).get("subclient", {}).get("subclientId")
+        subclient_id = (
+            job_details.get("jobs", [{}])[0]
+            .get("jobSummary", {})
+            .get("subclient", {})
+            .get("subclientId")
+        )
         # to-do
         if subclient_id != 0:
-            files_list, scanned_folder_list = self.fetch_file_details(action_result, job_id, subclient_id, anomaly_sub_type)
-            if anomaly_sub_type == Constants.ANOMALY_TYPE_3 or anomaly_sub_type == Constants.ANOMALY_TYPE_2:
+            files_list, scanned_folder_list = self.fetch_file_details(
+                action_result, job_id, subclient_id, anomaly_sub_type
+            )
+            if (
+                anomaly_sub_type == Constants.ANOMALY_TYPE_3
+                or anomaly_sub_type == Constants.ANOMALY_TYPE_2
+            ):
                 self.debug_print(f"There are [{len(files_list)}] files")
                 files_list = [d["fullPath"] for d in files_list]
         else:
@@ -468,7 +505,9 @@ class CommvaultCloudConnector(BaseConnector):
                     rf"{field_mapper(Constants.CREATED_FILES_COUNT)}FileCount:\[(.*?)\]",
                 )
             ),
-            "job_start_time": datetime.utcfromtimestamp(job_start_time).strftime("%Y-%m-%d %H:%M:%S"),
+            "job_start_time": datetime.utcfromtimestamp(job_start_time).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
             "job_end_time": datetime.utcfromtimestamp(job_end_time).strftime("%Y-%m-%d %H:%M:%S"),
             "job_id": job_id,
             "external_link": extract_from_regex(message, "", "href='(.*?)'", 'href="(.*?)"'),
@@ -489,7 +528,9 @@ class CommvaultCloudConnector(BaseConnector):
         """
         out = None
         ret_val, response = self._make_rest_call("/Job/" + str(job_id), action_result, method="get")
-        if ("totalRecordsWithoutPaging" in response) and (int(response["totalRecordsWithoutPaging"]) > 0):
+        if ("totalRecordsWithoutPaging" in response) and (
+            int(response["totalRecordsWithoutPaging"]) > 0
+        ):
             out = response
         return out
 
@@ -517,9 +558,13 @@ class CommvaultCloudConnector(BaseConnector):
         # print(base_payload)
         base_payload = base64.b64decode(base_payload).decode("utf-8")
         base_payload = json.loads(base_payload)
-        base_payload["advOptions"]["advConfig"]["browseAdvancedConfigBrowseByJob"]["jobId"] = int(job_id)
+        base_payload["advOptions"]["advConfig"]["browseAdvancedConfigBrowseByJob"]["jobId"] = int(
+            job_id
+        )
         # print(base_payload)
-        ret_val, resp = self._make_rest_call("/DoBrowse", action_result, data=json.dumps(base_payload), method="post")
+        ret_val, resp = self._make_rest_call(
+            "/DoBrowse", action_result, data=json.dumps(base_payload), method="post"
+        )
         if resp is None:
             return file_list
         browse_responses = resp.get("browseResponses", [])
@@ -553,7 +598,9 @@ class CommvaultCloudConnector(BaseConnector):
         """
         client_id = None
         if client_name is not None:
-            ret_val, resp = self._make_rest_call("/GetId?clientname=" + client_name, action_result, method="get")
+            ret_val, resp = self._make_rest_call(
+                "/GetId?clientname=" + client_name, action_result, method="get"
+            )
             client_id = resp.get("clientId")
             if client_id < 0:
                 client_id = 0
@@ -596,7 +643,10 @@ class CommvaultCloudConnector(BaseConnector):
                     "originating_program": event[field_mapper(Constants.ORIGINATING_PROGRAM)],
                 }
                 det = self.get_incident_details(action_result, event[Constants.DESCRIPTION])
-                if det.get(Constants.ANOMALY_SUB_TYPE, "Undefined") in ["File Type", "Threat Analysis"]:
+                if det.get(Constants.ANOMALY_SUB_TYPE, "Undefined") in [
+                    "File Type",
+                    "Threat Analysis",
+                ]:
                     incident.update(det)
                     out.append(incident)
                     if len(out) == max_fetch:
@@ -664,7 +714,9 @@ class CommvaultCloudConnector(BaseConnector):
             if response is None:
                 self.debug_print("Could not create container/event.")
             else:
-                self.debug_print("error {} {}".format(response.status_code, json.loads(response.text)["message"]))
+                self.debug_print(
+                    "error {} {}".format(response.status_code, json.loads(response.text)["message"])
+                )
             return False
         container_id = response.json().get("id")
         self.debug_print(f"Events with container id [{container_id}] got created successfully")
@@ -731,17 +783,25 @@ class CommvaultCloudConnector(BaseConnector):
             ret_val, response = self._make_rest_call("/User?level=10", action_result, method="get")
             user_list = response["users"]
             current_user = next(
-                (user for user in user_list if user.get("email") == user_email or user.get("UPN") == user_email),
+                (
+                    user
+                    for user in user_list
+                    if user.get("email") == user_email or user.get("UPN") == user_email
+                ),
                 None,
             )
             if current_user:
                 user_id = str(current_user.get("userEntity", {}).get("userId"))
                 # response = self.http_request("GET", f"/User/{user_id}")
-                ret_val, response = self._make_rest_call(f"/User/{user_id}", action_result, method="get")
+                ret_val, response = self._make_rest_call(
+                    f"/User/{user_id}", action_result, method="get"
+                )
                 if ret_val:
                     if response.get("users", [{}])[0].get("enableUser"):
                         # response = self.http_request("PUT", f"/User/{user_id}/Disable")
-                        ret_val, response = self._make_rest_call(f"/User/{user_id}/Disable", action_result, method="put")
+                        ret_val, response = self._make_rest_call(
+                            f"/User/{user_id}/Disable", action_result, method="put"
+                        )
                         if phantom.is_fail(ret_val):
                             return action_result.get_status()
 
@@ -757,7 +817,9 @@ class CommvaultCloudConnector(BaseConnector):
                 raise Exception(f"Could not find user with email [{user_email}]")
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error while disabling user: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error while disabling user: {error_message}"
+            )
         self.save_progress(f"User {user_email} is disabled")
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -797,7 +859,9 @@ class CommvaultCloudConnector(BaseConnector):
             events = self._fetch_anomalous_events(param)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error retrieving events during poll: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error retrieving events during poll: {error_message}"
+            )
 
         self.debug_print(f"Total events retrieved {len(events)}")
         self.save_progress(f"Total events retrieved {len(events)}")
@@ -866,7 +930,9 @@ class CommvaultCloudConnector(BaseConnector):
                     }
                 }
                 # print(body)
-                ret_val, response = self._make_rest_call("/Client/" + str(client_id), action_result, data=json.dumps(body), method="post")
+                ret_val, response = self._make_rest_call(
+                    "/Client/" + str(client_id), action_result, data=json.dumps(body), method="post"
+                )
                 # print('Response from data aging API {}'.format(response))
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
@@ -881,7 +947,9 @@ class CommvaultCloudConnector(BaseConnector):
                 raise Exception(f"Invalid client [{client_name}]")
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error while disabling data aging: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error while disabling data aging: {error_message}"
+            )
         self.save_progress(f"Data aging is disabled for client [{client_name}]")
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -891,20 +959,30 @@ class CommvaultCloudConnector(BaseConnector):
         error_msg = None
         not_enable = False
         provider_name = param.get("provider_name")
-        if not isinstance(provider_name, str) or provider_name in ("", ".", "..") or re.fullmatch(r"[A-Za-z0-9._-]+", provider_name) is None:
+        if (
+            not isinstance(provider_name, str)
+            or provider_name in ("", ".", "..")
+            or re.fullmatch(r"[A-Za-z0-9._-]+", provider_name) is None
+        ):
             return action_result.set_status(
                 phantom.APP_ERROR,
                 "Please provide a provider name containing only letters, numbers, periods, underscores, and hyphens",
             )
         try:
             encoded_provider_name = urllib.parse.quote(provider_name, safe="")
-            ret_val, response = self._make_rest_call(f"/V4/SAML/{encoded_provider_name}", action_result, method="get")
+            ret_val, response = self._make_rest_call(
+                f"/V4/SAML/{encoded_provider_name}", action_result, method="get"
+            )
             if "error" in response:
                 raise Exception(response.get("error", {}).get("errorString", ""))
             if response.get("enabled"):
-                self.save_progress(f"SAML is enabled for identity server [{provider_name}]. Going to disable it")
+                self.save_progress(
+                    f"SAML is enabled for identity server [{provider_name}]. Going to disable it"
+                )
                 body = {"enabled": not_enable, "type": "SAML"}
-                ret_val, response = self._make_rest_call(f"/V4/SAML/{encoded_provider_name}", action_result, data=body, method="put")
+                ret_val, response = self._make_rest_call(
+                    f"/V4/SAML/{encoded_provider_name}", action_result, data=body, method="put"
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
                 action_result.add_data(response)
@@ -913,7 +991,9 @@ class CommvaultCloudConnector(BaseConnector):
                     raise Exception(error_msg)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error while disabling provider: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error while disabling provider: {error_message}"
+            )
         self.save_progress(f"Provider {provider_name} is disabled")
         return action_result.set_status(phantom.APP_SUCCESS)
 

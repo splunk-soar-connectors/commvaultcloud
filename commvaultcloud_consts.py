@@ -47,7 +47,9 @@ SENSITIVITY_AMBER = "amber"
 SENSITIVITY_WHITE = "white"
 # Artifact constants
 ARTIFACT_NAME = "Commvault SecurityIQ Artifact"
-ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters."
+ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 # Anomaly types
 ANOMALY_TYPE_1 = "File Activity"
 ANOMALY_TYPE_2 = "File Type"
