@@ -29,7 +29,6 @@ from phantom.base_connector import BaseConnector
 # Usage of the consts file is recommended
 import commvaultcloud_consts as Constants
 
-
 # Usage of the consts file is recommended
 
 
