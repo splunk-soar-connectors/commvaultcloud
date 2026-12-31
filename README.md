@@ -4,7 +4,7 @@ Publisher: Commvault Systems <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: Commvault Systems <br>
 Product Name: Commvault Cloud <br>
-Minimum Product Version: 6.2.1
+Minimum Product Version: 7.0.0
 
 This app integrates with Commvault API to fetch threat indicators and respond
 

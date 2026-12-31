@@ -7,7 +7,7 @@
     "logo": "logo_commvaultcloud.svg",
     "logo_dark": "logo_commvaultcloud_dark.svg",
     "product_name": "Commvault Cloud",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "fips_compliant": false,
     "product_version_regex": ".*",
     "publisher": "Commvault Systems",
@@ -21,7 +21,7 @@
     "utctime_updated": "2026-08-04T00:09:45.236668Z",
     "package_name": "phantom_commvaultcloud",
     "main_module": "commvaultcloud_connector.py",
-    "min_phantom_version": "6.2.1",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
     "configuration": {
         "CommvaultEndpoint": {
@@ -248,9 +248,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
