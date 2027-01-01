@@ -1,4 +1,4 @@
-# File: commvaultcloud_consts.py
+# This source file is commvaultcloud_consts.py.
 #
 # Copyright (c) Commvault Systems, 2024-2026
 #

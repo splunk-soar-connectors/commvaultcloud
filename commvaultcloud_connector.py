@@ -1,4 +1,4 @@
-# File: commvaultcloud_connector.py
+# This source file is commvaultcloud_connector.py.
 #
 # Copyright (c) Commvault Systems, 2024-2026
 #
@@ -271,11 +271,9 @@ class CommvaultCloudConnector(BaseConnector):
 
         # # Create a URL to connect to
         url = self._base_url + endpoint
-        # self.debug_print('Calling endpoint [{}]'.format(url))
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 data=data,
                 headers=self._headers,
                 verify=config.get("verify_server_cert", True),
@@ -287,7 +285,6 @@ class CommvaultCloudConnector(BaseConnector):
                 ),
                 resp_json,
             )
-        # print('Return from rest {}'.format(self._process_response(r, action_result)))
         return self._process_response(r, action_result)
 
     def get_events(
@@ -306,10 +303,8 @@ class CommvaultCloudConnector(BaseConnector):
         Returns:
             list: List of events if available, otherwise None.
         """
-        # print('Entered get_events()')
         event_url = f"/events?level=10&showInfo=false&showMinor={show_minor}&showMajor={show_major}&showCritical={show_critical}"
         current_date = datetime.utcnow()
-        # print('Current date [{}]'.format(current_date))
         epoch = datetime(1970, 1, 1)
         current_epoch = int((current_date - epoch).total_seconds())
         self._current_run_epoch = current_epoch
@@ -546,28 +541,23 @@ class CommvaultCloudConnector(BaseConnector):
             list: List of files.
         """
         file_list = []
-        # print('Anomaly type [{}]'.format(anomaly_sub_type))
         if anomaly_sub_type == Constants.ANOMALY_TYPE_2:
             base_payload = Constants.ANOMALY_TYPE_2_PAYLOAD
         elif anomaly_sub_type == Constants.ANOMALY_TYPE_3:
             base_payload = Constants.ANOMALY_TYPE_3_PAYLOAD
         else:
-            # print('File listing is not supporting for anomaly sub type [{}]'.format(anomaly_sub_type))
             return file_list
-        # print(base_payload)
         base_payload = base64.b64decode(base_payload).decode("utf-8")
         base_payload = json.loads(base_payload)
         base_payload["advOptions"]["advConfig"]["browseAdvancedConfigBrowseByJob"]["jobId"] = int(
             job_id
         )
-        # print(base_payload)
         ret_val, resp = self._make_rest_call(
             "/DoBrowse", action_result, data=json.dumps(base_payload), method="post"
         )
         if resp is None:
             return file_list
         browse_responses = resp.get("browseResponses", [])
-        # print('Browse response [{}]'.format(browse_responses))
         for browse_resp in browse_responses:
             if browse_resp.get("respType") == 0:
                 browse_result = browse_resp.get("browseResult")
@@ -581,7 +571,6 @@ class CommvaultCloudConnector(BaseConnector):
                         if anomaly_sub_type == Constants.ANOMALY_TYPE_2:
                             file["fullPath"] = data_result_set.get("displayPath")
                         file_list.append(file)
-        # print('File list [{}]'.format(file_list))
         return file_list
 
     def get_client_id(self, action_result, client_name):
@@ -708,7 +697,6 @@ class CommvaultCloudConnector(BaseConnector):
         post_data["status"] = Constants.CONTAINER_STATUS_OPEN
         json_blob = json.dumps(post_data)
         response = requests.post(url, data=json_blob, headers=headers, verify=False)
-        # print(response)
         if response is None or response.status_code != 200:
             if response is None:
                 self.debug_print("Could not create container/event.")
@@ -778,7 +766,6 @@ class CommvaultCloudConnector(BaseConnector):
         user_id = None
         try:
             user_email = param["user_email"]
-            # response = self.http_request("GET", "/User?level=10")
             ret_val, response = self._make_rest_call("/User?level=10", action_result, method="get")
             user_list = response["users"]
             current_user = next(
@@ -791,13 +778,11 @@ class CommvaultCloudConnector(BaseConnector):
             )
             if current_user:
                 user_id = str(current_user.get("userEntity", {}).get("userId"))
-                # response = self.http_request("GET", f"/User/{user_id}")
                 ret_val, response = self._make_rest_call(
                     f"/User/{user_id}", action_result, method="get"
                 )
                 if ret_val:
                     if response.get("users", [{}])[0].get("enableUser"):
-                        # response = self.http_request("PUT", f"/User/{user_id}/Disable")
                         ret_val, response = self._make_rest_call(
                             f"/User/{user_id}/Disable", action_result, method="put"
                         )
@@ -881,7 +866,6 @@ class CommvaultCloudConnector(BaseConnector):
             events: List of events.
         """
         for event in events:
-            # self.debug_print('Processing event [{}]'.format(event))
             container_id = self._add_container(event)
             if container_id is not None:
                 if self._add_artifact(container_id, event):
@@ -928,11 +912,9 @@ class CommvaultCloudConnector(BaseConnector):
                         },
                     }
                 }
-                # print(body)
                 ret_val, response = self._make_rest_call(
                     "/Client/" + str(client_id), action_result, data=json.dumps(body), method="post"
                 )
-                # print('Response from data aging API {}'.format(response))
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
                 action_result.add_data(response)
